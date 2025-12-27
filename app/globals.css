@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(148, 163, 184, 0.12), transparent 35%),
+    radial-gradient(circle at 80% 0%, rgba(59, 130, 246, 0.08), transparent 30%),
+    linear-gradient(135deg, #f8fafc 0%, #eef2ff 40%, #f8fafc 100%);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #0f172a;
+}
+
+::selection {
+  background-color: #e0f2fe;
+  color: #0f172a;
+}
+
+@layer components {
+  .glass-card {
+    @apply rounded-2xl border border-white/50 bg-white/70 shadow-subtle backdrop-blur-xl;
+  }
+
+  .primary-btn {
+    @apply inline-flex items-center justify-center rounded-xl bg-slate-900 px-6 py-3 text-sm font-semibold text-white shadow-subtle transition hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900;
+  }
+
+  .secondary-btn {
+    @apply inline-flex items-center justify-center rounded-xl bg-white/80 px-6 py-3 text-sm font-semibold text-slate-900 shadow-subtle transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900;
+  }
+
+  .input-field {
+    @apply w-full rounded-xl border border-white/60 bg-white/80 px-4 py-3 text-sm text-slate-900 shadow-sm outline-none ring-1 ring-transparent transition placeholder:text-slate-400 focus:border-sky-200 focus:ring-2 focus:ring-sky-200;
+  }
+}
