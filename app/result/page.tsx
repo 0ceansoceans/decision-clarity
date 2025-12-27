@@ -5,87 +5,28 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   clearDraft,
+  clearHistory,
   clearLatestSession,
-  loadLatestSession
+  loadHistory,
+  loadLatestSession,
+  saveHistory
 } from "../../lib/storage";
-import { SessionAnswers, SessionData } from "../../lib/types";
-
-type AnalysisSection = {
-  title: string;
-  items: string[];
-};
-
-const labelFor = (value: string, otherValue: string) => {
-  if (value === "Other") {
-    return otherValue.trim() || "Other";
-  }
-  return value;
-};
-
-const buildAnalysis = (answers: SessionAnswers): AnalysisSection[] => {
-  const contextLabel = labelFor(answers.context, answers.contextOther);
-  const resourceLabel = labelFor(answers.resource, answers.resourceOther);
-  const blockerLabel = labelFor(answers.blocker, answers.blockerOther);
-  const actionTrimmed = answers.action7days.trim();
-  const weakAction =
-    actionTrimmed.toLowerCase().includes("none") || actionTrimmed.length < 20;
-
-  return [
-    {
-      title: "A. Immediate tension",
-      items: [
-        `You are making this decision as a ${contextLabel}.`,
-        `Primary fear if you commit: ${answers.fear.trim()}.`
-      ]
-    },
-    {
-      title: "B. Evidence on the table",
-      items: [
-        `Directions you are weighing: ${answers.directions.trim()}.`,
-        weakAction
-          ? "Action is thin: the last 7 days show little movement (you noted none or kept it very brief)."
-          : `Recent action backing your intent: ${actionTrimmed}.`
-      ]
-    },
-    {
-      title: "C. What you keep postponing",
-      items: [
-        `Main thing being postponed: ${answers.postponing.trim()}.`,
-        `Likely 30-day outcome if nothing shifts: ${answers.outcome30.trim()}.`
-      ]
-    },
-    {
-      title: "D. Direction of travel",
-      items: [
-        `What “moving in the right direction” means in 3 months: ${answers.trueIn3Months.trim()}.`
-      ]
-    },
-    {
-      title: "E. Resources and friction",
-      items: [
-        `Strongest resource available: ${resourceLabel}.`,
-        `Biggest internal drag: ${blockerLabel}.`
-      ]
-    },
-    {
-      title: "F. The decision underneath",
-      items: [
-        `The choice you are avoiding: ${answers.avoidingDecision.trim()}.`
-      ]
-    }
-  ];
-};
+import { HistoryItem, SessionData } from "../../lib/types";
+import { buildAnalysis, labelFor } from "../../lib/mockAnalysis";
 
 export default function ResultPage() {
   const router = useRouter();
   const [session, setSession] = useState<SessionData | null>(null);
   const [hydrated, setHydrated] = useState(false);
+  const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [saveState, setSaveState] = useState<"idle" | "saved">("idle");
 
   useEffect(() => {
     const stored = loadLatestSession();
     if (stored) {
       setSession(stored);
     }
+    setHistory(loadHistory());
     setHydrated(true);
   }, []);
 
@@ -93,6 +34,50 @@ export default function ResultPage() {
     () => (session ? buildAnalysis(session.answers) : []),
     [session]
   );
+
+  const contextLabel = useMemo(
+    () =>
+      session
+        ? labelFor(session.answers.context, session.answers.contextOther)
+        : "",
+    [session]
+  );
+
+  const handleSaveReflection = () => {
+    if (!session) return;
+    const analysisData = buildAnalysis(session.answers);
+    const id =
+      typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `mirror-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    const newItem: HistoryItem = {
+      id,
+      createdAt: new Date().toISOString(),
+      contextLabel,
+      answers: session.answers,
+      analysis: analysisData
+    };
+    const updated = [newItem, ...history];
+    setHistory(updated);
+    saveHistory(updated);
+    setSaveState("saved");
+  };
+
+  const handleDeleteAll = () => {
+    if (
+      !window.confirm(
+        "Delete all local Mirror data (sessions and saved reflections)?"
+      )
+    ) {
+      return;
+    }
+    clearDraft();
+    clearLatestSession();
+    clearHistory();
+    setSession(null);
+    setHistory([]);
+    setSaveState("idle");
+  };
 
   const handleStartOver = () => {
     clearDraft();
@@ -151,12 +136,35 @@ export default function ResultPage() {
             </h1>
             <p className="text-sm text-slate-500">Captured {formattedDate}</p>
           </div>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+            <button
+              type="button"
+              onClick={handleSaveReflection}
+              disabled={saveState === "saved"}
+              className="primary-btn w-full sm:w-auto disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {saveState === "saved" ? "Saved" : "Save reflection"}
+            </button>
+            <Link className="secondary-btn w-full sm:w-auto" href="/history">
+              View saved reflections
+            </Link>
+            <button
+              type="button"
+              onClick={handleStartOver}
+              className="secondary-btn w-full sm:w-auto"
+            >
+              Start over
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-4 flex justify-end">
           <button
             type="button"
-            onClick={handleStartOver}
-            className="primary-btn w-full sm:w-auto"
+            onClick={handleDeleteAll}
+            className="text-xs font-semibold text-slate-500 underline decoration-slate-300 underline-offset-4 transition hover:text-slate-700"
           >
-            Start over
+            Delete all data
           </button>
         </div>
 

@@ -1,7 +1,8 @@
-import { SessionData, SessionDraft } from "./types";
+import { HistoryItem, SessionData, SessionDraft } from "./types";
 
 const DRAFT_KEY = "decisionSessionDraft";
 const LATEST_SESSION_KEY = "latestSession";
+const HISTORY_KEY = "mirrorHistory";
 
 const isBrowser = () => typeof window !== "undefined";
 
@@ -45,4 +46,22 @@ export const saveLatestSession = (data: SessionData) => {
 export const clearLatestSession = () => {
   if (!isBrowser()) return;
   window.localStorage.removeItem(LATEST_SESSION_KEY);
+};
+
+export const loadHistory = (): HistoryItem[] => {
+  if (!isBrowser()) return [];
+  const stored = window.localStorage.getItem(HISTORY_KEY);
+  const parsed = safeParse<HistoryItem[]>(stored);
+  if (!parsed || !Array.isArray(parsed)) return [];
+  return parsed;
+};
+
+export const saveHistory = (items: HistoryItem[]) => {
+  if (!isBrowser()) return;
+  window.localStorage.setItem(HISTORY_KEY, JSON.stringify(items));
+};
+
+export const clearHistory = () => {
+  if (!isBrowser()) return;
+  window.localStorage.removeItem(HISTORY_KEY);
 };

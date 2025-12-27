@@ -47,3 +47,18 @@ export interface SessionDraft {
   currentStep: number;
   updatedAt: string;
 }
+
+export interface AnalysisSection {
+  title: string;
+  items: string[];
+}
+
+export type AnalysisData = AnalysisSection[];
+
+export interface HistoryItem {
+  id: string;
+  createdAt: string;
+  contextLabel: string;
+  answers: SessionAnswers;
+  analysis: AnalysisData;
+}
