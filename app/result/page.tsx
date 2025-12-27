@@ -104,7 +104,7 @@ export default function ResultPage() {
     return (
       <main className="flex min-h-screen items-center justify-center px-4 py-12">
         <div className="glass-card w-full max-w-xl p-8 text-center text-slate-600">
-          Loading your result...
+          Loading your reflection...
         </div>
       </main>
     );
@@ -118,7 +118,7 @@ export default function ResultPage() {
             No session found
           </h1>
           <p className="mt-3 text-sm text-slate-600">
-            Start a new Decision Clarity Session to see your mock analysis.
+            Start a new Mirror session to see your reflection.
           </p>
           <div className="mt-6 flex justify-center">
             <Link className="primary-btn" href="/session">
@@ -144,10 +144,10 @@ export default function ResultPage() {
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
-              Mock Analysis
+              Reflection
             </p>
             <h1 className="mt-2 text-2xl font-semibold text-slate-900">
-              Decision Clarity Session
+              Mirror reflection
             </h1>
             <p className="text-sm text-slate-500">Captured {formattedDate}</p>
           </div>
@@ -181,8 +181,8 @@ export default function ResultPage() {
         </div>
 
         <div className="mt-10 text-center text-sm text-slate-500">
-          This mock analysis is deterministic and based solely on your answers
-          in the latest session.
+          This reflection is deterministic and based solely on your answers in
+          the latest session.
         </div>
       </div>
     </main>

@@ -377,7 +377,7 @@ export default function SessionPage() {
     return (
       <main className="flex min-h-screen items-center justify-center px-4 py-12">
         <div className="glass-card w-full max-w-xl p-8 text-center text-slate-600">
-          Loading your session...
+          Loading your Mirror session...
         </div>
       </main>
     );
@@ -392,7 +392,7 @@ export default function SessionPage() {
               Step {currentStep + 1} of {totalSteps}
             </p>
             <h1 className="mt-2 text-2xl font-semibold text-slate-900">
-              Decision Clarity Session
+              Mirror session
             </h1>
           </div>
           <button
